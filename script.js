@@ -1,4 +1,3 @@
-
 // =====================================
 // DOTFAR TOOLS - MAIN JAVASCRIPT
 // =====================================
@@ -27,8 +26,11 @@ async function copyText(text) {
       const area = document.createElement("textarea");
       area.value = text;
       area.style.position = "fixed";
+      area.style.top = "0";
+      area.style.left = "0";
       area.style.opacity = "0";
       document.body.appendChild(area);
+      area.focus();
       area.select();
 
       const copied = document.execCommand("copy");
@@ -79,7 +81,9 @@ const toolNames = {
 
 function activateTool(tool) {
   document.querySelectorAll(".tool-card").forEach(card => {
-    card.classList.toggle("active", card.dataset.tool === tool);
+    const isActive = card.dataset.tool === tool;
+    card.classList.toggle("active", isActive);
+    card.setAttribute("aria-selected", isActive ? "true" : "false");
   });
 
   document.querySelectorAll(".tool-panel").forEach(panel => {
@@ -110,25 +114,33 @@ $("toolSearch").addEventListener("input", function () {
   const query = this.value.trim().toLocaleLowerCase();
 
   let visible = 0;
+  let firstMatch = null;
 
   document.querySelectorAll(".tool-card").forEach(card => {
     const text = card.textContent.toLocaleLowerCase();
-    const matches = text.includes(query);
+    const matches = !query || text.includes(query);
 
     card.style.display = matches ? "flex" : "none";
 
-    if (matches) visible++;
+    if (matches) {
+      visible++;
+      if (!firstMatch) firstMatch = card;
+    }
   });
 
   $("toolCount").textContent = `${faNumber(visible)} ابزار`;
 
-  if (query) {
-    const first = [...document.querySelectorAll(".tool-card")]
-      .find(card => card.style.display !== "none");
+  // اگر ابزار فعال فعلی پنهان شده، اولین نتیجه رو فعال کن
+  const active = document.querySelector(".tool-card.active");
+  const activeHidden = active && active.style.display === "none";
 
-    if (first) {
-      activateTool(first.dataset.tool);
-    }
+  if (query && firstMatch && activeHidden) {
+    activateTool(firstMatch.dataset.tool);
+  }
+
+  // وقتی جستجو خالی شد، ابزار فعال قبلی دوباره نمایان شود
+  if (!query && active) {
+    active.style.display = "flex";
   }
 });
 
@@ -176,10 +188,21 @@ $("downloadQR").addEventListener("click", () => {
   const canvas = output.querySelector("canvas");
   const img = output.querySelector("img");
 
+  // برای کیفیت بالاتر، از canvas اصلی با scale 2x می‌سازیم
   if (canvas) {
-    canvas.toBlob(blob => {
+    const scaled = document.createElement("canvas");
+    const scale = 2;
+    scaled.width = canvas.width * scale;
+    scaled.height = canvas.height * scale;
+
+    const ctx = scaled.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(canvas, 0, 0, scaled.width, scaled.height);
+
+    scaled.toBlob(blob => {
       if (blob) downloadBlob(blob, "dotfar-qr.png");
-    });
+      else showToast("دانلود انجام نشد.");
+    }, "image/png");
   } else if (img && img.src) {
     const link = document.createElement("a");
     link.href = img.src;
@@ -237,10 +260,7 @@ function loadImage(file) {
     const url = URL.createObjectURL(file);
     const img = new Image();
 
-    img.onload = () => resolve({
-      img,
-      url
-    });
+    img.onload = () => resolve({ img, url });
 
     img.onerror = () => {
       URL.revokeObjectURL(url);
@@ -294,7 +314,7 @@ function createCanvas(img, background = null) {
 let imageFile = null;
 let imageObjectURL = null;
 
-$("imageInput").addEventListener("change", async function () {
+$("imageInput").addEventListener("change", function () {
   const file = this.files[0];
 
   if (!file) return;
@@ -310,12 +330,10 @@ $("imageInput").addEventListener("change", async function () {
   }
 
   imageFile = file;
-
   imageObjectURL = URL.createObjectURL(file);
 
   $("imagePreview").src = imageObjectURL;
-  $("imageInfo").textContent =
-    `${file.name} | ${formatSize(file.size)}`;
+  $("imageInfo").textContent = `${file.name} | ${formatSize(file.size)}`;
 
   $("imagePreviewBox").classList.remove("hidden");
   $("convertImage").disabled = false;
@@ -337,18 +355,13 @@ $("convertImage").addEventListener("click", async () => {
   try {
     loaded = await loadImage(imageFile);
 
-    // Keep transparent background for PNG and WebP.
-    // JPG requires an opaque background.
+    // شفافیت برای PNG و WebP حفظ می‌شود؛ JPG نیاز به پس‌زمینه مات دارد
     const canvas = createCanvas(
       loaded.img,
       format === "image/jpeg" ? "#ffffff" : null
     );
 
-    const blob = await canvasToBlob(
-      canvas,
-      format,
-      0.92
-    );
+    const blob = await canvasToBlob(canvas, format, 0.92);
 
     const extension = {
       "image/png": "png",
@@ -416,6 +429,7 @@ $("compressImage").addEventListener("click", async () => {
 
   const button = $("compressImage");
   const quality = Number($("qualityRange").value) / 100;
+  const format = $("compressFormat").value;
 
   button.disabled = true;
   button.textContent = "در حال فشرده‌سازی...";
@@ -425,25 +439,23 @@ $("compressImage").addEventListener("click", async () => {
   try {
     loaded = await loadImage(compressFile);
 
-    const canvas = createCanvas(loaded.img, "#ffffff");
-
-    const blob = await canvasToBlob(
-      canvas,
-      "image/jpeg",
-      quality
+    // WebP شفافیت را پشتیبانی می‌کند؛ JPG نیاز به پس‌زمینه دارد
+    const canvas = createCanvas(
+      loaded.img,
+      format === "image/jpeg" ? "#ffffff" : null
     );
 
-    downloadBlob(blob, "dotfar-compressed.jpg");
+    const blob = await canvasToBlob(canvas, format, quality);
+
+    const extension = format === "image/webp" ? "webp" : "jpg";
+    downloadBlob(blob, `dotfar-compressed.${extension}`);
 
     const difference = compressFile.size - blob.size;
 
     let message;
 
     if (difference > 0) {
-      const percent = (
-        difference / compressFile.size * 100
-      ).toFixed(1);
-
+      const percent = (difference / compressFile.size * 100).toFixed(1);
       message =
         `حجم اولیه: ${formatSize(compressFile.size)} | ` +
         `حجم جدید: ${formatSize(blob.size)} | ` +
@@ -480,6 +492,8 @@ $("passwordLength").addEventListener("input", function () {
 });
 
 function secureRandom(max) {
+  if (max <= 0) return 0;
+
   const range = 256;
   const limit = Math.floor(range / max) * max;
   const array = new Uint8Array(1);
@@ -544,10 +558,9 @@ $("generatePassword").addEventListener("click", () => {
   }
 
   const allCharacters = groups.join("");
-
   const password = [];
 
-  // Ensure at least one character from every selected group.
+  // حداقل یک کاراکتر از هر گروه انتخاب‌شده
   groups.forEach(group => {
     password.push(randomCharacter(group));
   });
@@ -597,8 +610,6 @@ $("copyColor").addEventListener("click", () => {
   copyText($("colorHex").textContent);
 });
 
-generateColor();
-
 // =====================================
 // 7. TIMER & STOPWATCH
 // =====================================
@@ -609,6 +620,7 @@ let stopwatchElapsed = 0;
 let stopwatchInterval = null;
 let timerMode = "timer";
 let timerRunning = false;
+let audioContext = null;
 
 function formatTime(seconds) {
   const hours = Math.floor(seconds / 3600);
@@ -643,9 +655,49 @@ function stopStopwatchInterval() {
   stopwatchInterval = null;
 }
 
+// پخش صدای هشدار پایان تایمر
+function playAlarm() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+
+    if (!audioContext) audioContext = new AC();
+    if (audioContext.state === "suspended") audioContext.resume();
+
+    // سه بوق کوتاه
+    for (let i = 0; i < 3; i++) {
+      const start = audioContext.currentTime + i * 0.35;
+
+      const osc = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(880, start);
+
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.3, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.28);
+
+      osc.connect(gain);
+      gain.connect(audioContext.destination);
+
+      osc.start(start);
+      osc.stop(start + 0.3);
+    }
+  } catch (error) {
+    console.warn("Alarm failed:", error);
+  }
+}
+
 function getTimerInput() {
-  const minutes = Number($("timerMinutes").value);
-  const seconds = Number($("timerSeconds").value);
+  const mStr = $("timerMinutes").value.trim();
+  const sStr = $("timerSeconds").value.trim();
+
+  // اگر هر دو خالی باشند، مقدار نامعتبر برمی‌گردانیم
+  if (mStr === "" && sStr === "") return null;
+
+  const minutes = mStr === "" ? 0 : Number(mStr);
+  const seconds = sStr === "" ? 0 : Number(sStr);
 
   if (
     !Number.isInteger(minutes) ||
@@ -669,13 +721,12 @@ document.querySelectorAll(".timer-tab").forEach(tab => {
     timerMode = tab.dataset.mode;
 
     document.querySelectorAll(".timer-tab").forEach(item => {
-      item.classList.toggle("active", item === tab);
+      const isActive = item === tab;
+      item.classList.toggle("active", isActive);
+      item.setAttribute("aria-selected", isActive ? "true" : "false");
     });
 
-    $("timerMode").classList.toggle(
-      "hidden",
-      timerMode !== "timer"
-    );
+    $("timerMode").classList.toggle("hidden", timerMode !== "timer");
 
     $("startTimer").textContent = "شروع";
 
@@ -693,7 +744,7 @@ document.querySelectorAll(".timer-tab").forEach(tab => {
   });
 });
 
-$("timerMinutes").addEventListener("input", () => {
+function syncTimerFromInputs() {
   if (timerMode !== "timer" || timerRunning) return;
 
   const value = getTimerInput();
@@ -702,18 +753,10 @@ $("timerMinutes").addEventListener("input", () => {
     timerRemaining = value;
     renderTimer();
   }
-});
+}
 
-$("timerSeconds").addEventListener("input", () => {
-  if (timerMode !== "timer" || timerRunning) return;
-
-  const value = getTimerInput();
-
-  if (value !== null) {
-    timerRemaining = value;
-    renderTimer();
-  }
-});
+$("timerMinutes").addEventListener("input", syncTimerFromInputs);
+$("timerSeconds").addEventListener("input", syncTimerFromInputs);
 
 $("startTimer").addEventListener("click", () => {
   if (timerMode === "timer") {
@@ -739,7 +782,7 @@ $("startTimer").addEventListener("click", () => {
     $("startTimer").textContent = "توقف";
     $("timerHint").textContent = "زمان در حال شمارش است.";
 
-    let endTime = Date.now() + timerRemaining * 1000;
+    const endTime = Date.now() + timerRemaining * 1000;
 
     timerInterval = setInterval(() => {
       timerRemaining = Math.max(
@@ -755,6 +798,7 @@ $("startTimer").addEventListener("click", () => {
         $("startTimer").textContent = "شروع دوباره";
         $("timerHint").textContent = "زمان تمام شد! 🎉";
 
+        playAlarm();
         showToast("⏰ زمان به پایان رسید!");
       }
     }, 200);
@@ -792,7 +836,6 @@ $("resetTimer").addEventListener("click", () => {
 
   if (timerMode === "timer") {
     const input = getTimerInput();
-
     timerRemaining = input === null ? 0 : input;
 
     renderTimer();
@@ -811,5 +854,6 @@ $("resetTimer").addEventListener("click", () => {
 
 updateTextStats();
 renderTimer();
+generateColor();
 
 console.log("Dotfar Tools is ready!");
