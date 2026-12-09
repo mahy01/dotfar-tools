@@ -1,0 +1,370 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
+
+  <title>Dotfar Tools | جعبه ابزار آنلاین</title>
+  <meta name="description" content="مجموعه‌ای از ابزارهای رایگان و کاربردی آنلاین؛ ساخت QR، تبدیل تصویر، شمارش متن و ابزارهای بیشتر.">
+
+  <link rel="stylesheet" href="style.css">
+
+  <!-- QR Code Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script src="script.js" defer></script>
+</head>
+
+<body>
+
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <header class="header">
+    <a href="#" class="logo">
+      <span class="logo-icon">D</span>
+      <span>Dotfar<span class="logo-light">Tools</span></span>
+    </a>
+
+    <div class="header-tag">
+      <span class="live-dot"></span>
+      ابزارهای رایگان و آنلاین
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section class="hero">
+      <div class="hero-badge">
+        <span>✦</span>
+        جعبه ابزار دیجیتال شما
+      </div>
+
+      <h1>
+        هر ابزاری که نیاز داری،
+        <span>اینجاست!</span>
+      </h1>
+
+      <p class="hero-description">
+        ساده، سریع و رایگان. بدون ثبت‌نام از ابزارهای کاربردی استفاده کن.
+      </p>
+
+      <div class="search-box">
+        <span class="search-icon">⌕</span>
+        <input
+          type="search"
+          id="toolSearch"
+          placeholder="دنبال چه ابزاری می‌گردی؟"
+          autocomplete="off"
+        >
+        <span class="search-shortcut">جستجو</span>
+      </div>
+    </section>
+
+    <section class="tools-section">
+
+      <div class="section-heading">
+        <div>
+          <span class="section-label">TOOLBOX</span>
+          <h2>ابزارهای کاربردی</h2>
+        </div>
+
+        <span class="tool-count" id="toolCount">۷ ابزار</span>
+      </div>
+
+      <div class="tools-grid">
+
+        <button class="tool-card active" data-tool="qr">
+          <span class="tool-icon purple">▦</span>
+          <span class="tool-name">ساخت QR Code</span>
+          <span class="tool-desc">تبدیل متن و لینک به QR</span>
+          <span class="tool-arrow">←</span>
+        </button>
+
+        <button class="tool-card" data-tool="text">
+          <span class="tool-icon blue">Aa</span>
+          <span class="tool-name">شمارشگر متن</span>
+          <span class="tool-desc">شمارش کلمات و حروف</span>
+          <span class="tool-arrow">←</span>
+        </button>
+
+        <button class="tool-card" data-tool="image">
+          <span class="tool-icon green">▧</span>
+          <span class="tool-name">تبدیل تصویر</span>
+          <span class="tool-desc">تبدیل فرمت تصاویر</span>
+          <span class="tool-arrow">←</span>
+        </button>
+
+        <button class="tool-card" data-tool="compress">
+          <span class="tool-icon orange">⇩</span>
+          <span class="tool-name">فشرده‌ساز تصویر</span>
+          <span class="tool-desc">کاهش حجم عکس‌ها</span>
+          <span class="tool-arrow">←</span>
+        </button>
+
+        <button class="tool-card" data-tool="password">
+          <span class="tool-icon pink">✳</span>
+          <span class="tool-name">رمزساز</span>
+          <span class="tool-desc">تولید رمز عبور تصادفی</span>
+          <span class="tool-arrow">←</span>
+        </button>
+
+        <button class="tool-card" data-tool="color">
+          <span class="tool-icon yellow">◈</span>
+          <span class="tool-name">تولیدکننده رنگ</span>
+          <span class="tool-desc">ساخت و کپی کد رنگ</span>
+          <span class="tool-arrow">←</span>
+        </button>
+
+        <button class="tool-card" data-tool="timer">
+          <span class="tool-icon cyan">◷</span>
+          <span class="tool-name">تایمر و کرنومتر</span>
+          <span class="tool-desc">مدیریت زمان و تمرکز</span>
+          <span class="tool-arrow">←</span>
+        </button>
+
+      </div>
+    </section>
+
+    <section class="workspace">
+
+      <div class="workspace-heading">
+        <div>
+          <span class="section-label">WORKSPACE</span>
+          <h2 id="workspaceTitle">ساخت QR Code</h2>
+        </div>
+        <span class="workspace-status">
+          <span class="live-dot"></span>
+          آماده استفاده
+        </span>
+      </div>
+
+      <!-- QR TOOL -->
+      <div class="tool-panel active" id="panel-qr">
+
+        <label for="qrInput">متن یا لینک موردنظر</label>
+        <textarea id="qrInput" placeholder="مثلاً https://example.com"></textarea>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="qrSize">اندازه QR</label>
+            <select id="qrSize">
+              <option value="128">کوچک</option>
+              <option value="200" selected>متوسط</option>
+              <option value="300">بزرگ</option>
+              <option value="400">خیلی بزرگ</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="qrColor">رنگ QR</label>
+            <input type="color" id="qrColor" value="#111827">
+          </div>
+        </div>
+
+        <button class="primary-btn" id="generateQR">
+          ساخت کد QR
+          <span>✦</span>
+        </button>
+
+        <div class="result-box hidden" id="qrResult">
+          <div id="qrOutput"></div>
+          <p>کد QR شما آماده است.</p>
+          <button class="secondary-btn" id="downloadQR">دانلود تصویر QR</button>
+        </div>
+
+      </div>
+
+      <!-- TEXT TOOL -->
+      <div class="tool-panel" id="panel-text">
+
+        <label for="textInput">متن خودت رو اینجا بنویس</label>
+        <textarea id="textInput" class="large-textarea" placeholder="متنت رو وارد کن..."></textarea>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <strong id="wordCount">۰</strong>
+            <span>کلمه</span>
+          </div>
+          <div class="stat-card">
+            <strong id="charCount">۰</strong>
+            <span>حرف و کاراکتر</span>
+          </div>
+          <div class="stat-card">
+            <strong id="noSpaceCount">۰</strong>
+            <span>بدون فاصله</span>
+          </div>
+          <div class="stat-card">
+            <strong id="lineCount">۰</strong>
+            <span>خط</span>
+          </div>
+        </div>
+
+        <button class="secondary-btn full-btn" id="copyText">کپی متن</button>
+
+      </div>
+
+      <!-- IMAGE CONVERTER -->
+      <div class="tool-panel" id="panel-image">
+
+        <label>انتخاب تصویر</label>
+
+        <label for="imageInput" class="upload-area">
+          <span class="upload-icon">⇧</span>
+          <strong>برای انتخاب تصویر کلیک کن</strong>
+          <span>PNG، JPG، WebP</span>
+        </label>
+
+        <input type="file" id="imageInput" accept="image/*" hidden>
+
+        <div class="preview-box hidden" id="imagePreviewBox">
+          <img id="imagePreview" alt="پیش‌نمایش تصویر">
+          <span id="imageInfo"></span>
+        </div>
+
+        <div class="field">
+          <label for="imageFormat">فرمت خروجی</label>
+          <select id="imageFormat">
+            <option value="image/png">PNG</option>
+            <option value="image/jpeg">JPG</option>
+            <option value="image/webp">WebP</option>
+          </select>
+        </div>
+
+        <button class="primary-btn" id="convertImage" disabled>تبدیل و دانلود تصویر</button>
+
+        <p class="hint">تبدیل تصویر در مرورگر خودت انجام می‌شود.</p>
+
+      </div>
+
+      <!-- IMAGE COMPRESSOR -->
+      <div class="tool-panel" id="panel-compress">
+
+        <label>انتخاب تصویر برای فشرده‌سازی</label>
+
+        <label for="compressInput" class="upload-area">
+          <span class="upload-icon">⇩</span>
+          <strong>انتخاب تصویر</strong>
+          <span>فرمت‌های رایج تصاویر</span>
+        </label>
+
+        <input type="file" id="compressInput" accept="image/*" hidden>
+
+        <div class="preview-box hidden" id="compressPreviewBox">
+          <img id="compressPreview" alt="پیش‌نمایش تصویر">
+          <span id="compressInfo"></span>
+        </div>
+
+        <div class="field">
+          <label for="qualityRange">
+            کیفیت تصویر:
+            <span id="qualityValue">۷۰٪</span>
+          </label>
+          <input type="range" id="qualityRange" min="10" max="100" value="70">
+        </div>
+
+        <button class="primary-btn" id="compressImage" disabled>فشرده‌سازی و دانلود</button>
+
+        <div class="result-message hidden" id="compressResult"></div>
+
+        <p class="hint">فشرده‌سازی با تبدیل به JPG انجام می‌شود.</p>
+
+      </div>
+
+      <!-- PASSWORD GENERATOR -->
+      <div class="tool-panel" id="panel-password">
+
+        <label>طول رمز عبور</label>
+
+        <div class="range-header">
+          <span>۸ تا ۳۲ کاراکتر</span>
+          <strong id="passwordLengthValue">۱۶</strong>
+        </div>
+
+        <input type="range" id="passwordLength" min="8" max="32" value="16">
+
+        <div class="checkbox-list">
+          <label><input type="checkbox" id="includeUpper" checked> حروف بزرگ انگلیسی</label>
+          <label><input type="checkbox" id="includeLower" checked> حروف کوچک انگلیسی</label>
+          <label><input type="checkbox" id="includeNumbers" checked> اعداد</label>
+          <label><input type="checkbox" id="includeSymbols" checked> نمادها</label>
+        </div>
+
+        <button class="primary-btn" id="generatePassword">ساخت رمز عبور</button>
+
+        <div class="output-field">
+          <input type="text" id="passwordOutput" readonly placeholder="رمز شما اینجا نمایش داده می‌شود">
+          <button id="copyPassword" class="copy-btn">کپی</button>
+        </div>
+
+      </div>
+
+      <!-- COLOR GENERATOR -->
+      <div class="tool-panel" id="panel-color">
+
+        <div class="color-preview" id="colorPreview">
+          <span>YOUR COLOR</span>
+        </div>
+
+        <div class="color-code">
+          <span id="colorHex">#7C3AED</span>
+          <button class="secondary-btn" id="copyColor">کپی HEX</button>
+        </div>
+
+        <button class="primary-btn" id="generateColor">ساخت رنگ جدید ✦</button>
+
+      </div>
+
+      <!-- TIMER -->
+      <div class="tool-panel" id="panel-timer">
+
+        <div class="timer-tabs">
+          <button class="timer-tab active" data-mode="timer">تایمر</button>
+          <button class="timer-tab" data-mode="stopwatch">کرنومتر</button>
+        </div>
+
+        <div id="timerMode">
+
+          <div class="timer-inputs">
+            <div class="field">
+              <label for="timerMinutes">دقیقه</label>
+              <input type="number" id="timerMinutes" min="0" max="999" value="5">
+            </div>
+            <div class="field">
+              <label for="timerSeconds">ثانیه</label>
+              <input type="number" id="timerSeconds" min="0" max="59" value="0">
+            </div>
+          </div>
+
+        </div>
+
+        <div class="timer-display" id="timerDisplay">05:00</div>
+
+        <div class="timer-controls">
+          <button class="primary-btn" id="startTimer">شروع</button>
+          <button class="secondary-btn" id="resetTimer">بازنشانی</button>
+        </div>
+
+        <p class="hint" id="timerHint">زمان موردنظر را تنظیم کن.</p>
+
+      </div>
+
+    </section>
+
+    <footer class="footer">
+      <div class="footer-logo">Dotfar Tools</div>
+      <p>ساخته شده با ❤️ برای ساده‌تر شدن کارهای روزمره</p>
+      <a href="https://t.me/LearnDotfar" target="_blank" rel="noopener noreferrer">
+        کانال LearnDotfar
+      </a>
+      <span class="copyright">© 2026 Dotfar Tools</span>
+    </footer>
+
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+</body>
+</html>
