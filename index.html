@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -12,8 +11,7 @@
   <link rel="stylesheet" href="style.css">
 
   <!-- QR Code Library -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 
@@ -74,51 +72,51 @@
         <span class="tool-count" id="toolCount">۷ ابزار</span>
       </div>
 
-      <div class="tools-grid">
+      <div class="tools-grid" role="tablist" aria-label="لیست ابزارها">
 
-        <button class="tool-card active" data-tool="qr">
+        <button class="tool-card active" data-tool="qr" role="tab" aria-selected="true" aria-controls="panel-qr">
           <span class="tool-icon purple">▦</span>
           <span class="tool-name">ساخت QR Code</span>
           <span class="tool-desc">تبدیل متن و لینک به QR</span>
           <span class="tool-arrow">←</span>
         </button>
 
-        <button class="tool-card" data-tool="text">
+        <button class="tool-card" data-tool="text" role="tab" aria-selected="false" aria-controls="panel-text">
           <span class="tool-icon blue">Aa</span>
           <span class="tool-name">شمارشگر متن</span>
           <span class="tool-desc">شمارش کلمات و حروف</span>
           <span class="tool-arrow">←</span>
         </button>
 
-        <button class="tool-card" data-tool="image">
+        <button class="tool-card" data-tool="image" role="tab" aria-selected="false" aria-controls="panel-image">
           <span class="tool-icon green">▧</span>
           <span class="tool-name">تبدیل تصویر</span>
           <span class="tool-desc">تبدیل فرمت تصاویر</span>
           <span class="tool-arrow">←</span>
         </button>
 
-        <button class="tool-card" data-tool="compress">
+        <button class="tool-card" data-tool="compress" role="tab" aria-selected="false" aria-controls="panel-compress">
           <span class="tool-icon orange">⇩</span>
           <span class="tool-name">فشرده‌ساز تصویر</span>
           <span class="tool-desc">کاهش حجم عکس‌ها</span>
           <span class="tool-arrow">←</span>
         </button>
 
-        <button class="tool-card" data-tool="password">
+        <button class="tool-card" data-tool="password" role="tab" aria-selected="false" aria-controls="panel-password">
           <span class="tool-icon pink">✳</span>
           <span class="tool-name">رمزساز</span>
           <span class="tool-desc">تولید رمز عبور تصادفی</span>
           <span class="tool-arrow">←</span>
         </button>
 
-        <button class="tool-card" data-tool="color">
+        <button class="tool-card" data-tool="color" role="tab" aria-selected="false" aria-controls="panel-color">
           <span class="tool-icon yellow">◈</span>
           <span class="tool-name">تولیدکننده رنگ</span>
           <span class="tool-desc">ساخت و کپی کد رنگ</span>
           <span class="tool-arrow">←</span>
         </button>
 
-        <button class="tool-card" data-tool="timer">
+        <button class="tool-card" data-tool="timer" role="tab" aria-selected="false" aria-controls="panel-timer">
           <span class="tool-icon cyan">◷</span>
           <span class="tool-name">تایمر و کرنومتر</span>
           <span class="tool-desc">مدیریت زمان و تمرکز</span>
@@ -142,7 +140,7 @@
       </div>
 
       <!-- QR TOOL -->
-      <div class="tool-panel active" id="panel-qr">
+      <div class="tool-panel active" id="panel-qr" role="tabpanel">
 
         <label for="qrInput">متن یا لینک موردنظر</label>
         <textarea id="qrInput" placeholder="مثلاً https://example.com"></textarea>
@@ -178,7 +176,7 @@
       </div>
 
       <!-- TEXT TOOL -->
-      <div class="tool-panel" id="panel-text">
+      <div class="tool-panel" id="panel-text" role="tabpanel">
 
         <label for="textInput">متن خودت رو اینجا بنویس</label>
         <textarea id="textInput" class="large-textarea" placeholder="متنت رو وارد کن..."></textarea>
@@ -207,7 +205,7 @@
       </div>
 
       <!-- IMAGE CONVERTER -->
-      <div class="tool-panel" id="panel-image">
+      <div class="tool-panel" id="panel-image" role="tabpanel">
 
         <label>انتخاب تصویر</label>
 
@@ -240,7 +238,7 @@
       </div>
 
       <!-- IMAGE COMPRESSOR -->
-      <div class="tool-panel" id="panel-compress">
+      <div class="tool-panel" id="panel-compress" role="tabpanel">
 
         <label>انتخاب تصویر برای فشرده‌سازی</label>
 
@@ -257,24 +255,33 @@
           <span id="compressInfo"></span>
         </div>
 
-        <div class="field">
-          <label for="qualityRange">
-            کیفیت تصویر:
-            <span id="qualityValue">۷۰٪</span>
-          </label>
-          <input type="range" id="qualityRange" min="10" max="100" value="70">
+        <div class="field-row">
+          <div class="field">
+            <label for="compressFormat">فرمت خروجی</label>
+            <select id="compressFormat">
+              <option value="image/jpeg" selected>JPG</option>
+              <option value="image/webp">WebP</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="qualityRange">
+              کیفیت: <span id="qualityValue">۷۰٪</span>
+            </label>
+            <input type="range" id="qualityRange" min="10" max="100" value="70">
+          </div>
         </div>
 
         <button class="primary-btn" id="compressImage" disabled>فشرده‌سازی و دانلود</button>
 
         <div class="result-message hidden" id="compressResult"></div>
 
-        <p class="hint">فشرده‌سازی با تبدیل به JPG انجام می‌شود.</p>
+        <p class="hint">فشرده‌سازی در مرورگر انجام می‌شود و هیچ فایلی آپلود نمی‌شود.</p>
 
       </div>
 
       <!-- PASSWORD GENERATOR -->
-      <div class="tool-panel" id="panel-password">
+      <div class="tool-panel" id="panel-password" role="tabpanel">
 
         <label>طول رمز عبور</label>
 
@@ -302,7 +309,7 @@
       </div>
 
       <!-- COLOR GENERATOR -->
-      <div class="tool-panel" id="panel-color">
+      <div class="tool-panel" id="panel-color" role="tabpanel">
 
         <div class="color-preview" id="colorPreview">
           <span>YOUR COLOR</span>
@@ -318,11 +325,11 @@
       </div>
 
       <!-- TIMER -->
-      <div class="tool-panel" id="panel-timer">
+      <div class="tool-panel" id="panel-timer" role="tabpanel">
 
-        <div class="timer-tabs">
-          <button class="timer-tab active" data-mode="timer">تایمر</button>
-          <button class="timer-tab" data-mode="stopwatch">کرنومتر</button>
+        <div class="timer-tabs" role="tablist" aria-label="حالت زمان‌سنج">
+          <button class="timer-tab active" data-mode="timer" role="tab" aria-selected="true">تایمر</button>
+          <button class="timer-tab" data-mode="stopwatch" role="tab" aria-selected="false">کرنومتر</button>
         </div>
 
         <div id="timerMode">
@@ -340,7 +347,7 @@
 
         </div>
 
-        <div class="timer-display" id="timerDisplay">05:00</div>
+        <div class="timer-display" id="timerDisplay" aria-live="polite">05:00</div>
 
         <div class="timer-controls">
           <button class="primary-btn" id="startTimer">شروع</button>
